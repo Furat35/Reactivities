@@ -1,3 +1,5 @@
+using Application.Features.Commands.Activities;
+using Application.Mapping;
 using Microsoft.EntityFrameworkCore;
 using Persistence.Context;
 
@@ -8,7 +10,16 @@ builder.Services.AddDbContext<AppDbContext>(opt =>
 {
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+builder.Services.AddCors();
+builder.Services.AddMediatR(opt => opt.RegisterServicesFromAssemblyContaining<CreateActivityCommandHandler>());
+builder.Services.AddAutoMapper(cfg => { }, typeof(MappingProfile).Assembly);
+
 var app = builder.Build();
+
+app.UseCors(_ =>
+    _.AllowAnyHeader()
+    .AllowAnyMethod()
+    .WithOrigins("http://localhost:3000", "https://localhost:3000"));
 
 app.MapControllers();
 
